@@ -1,0 +1,7 @@
+flask
+numpy
+opencv-python
+pycryptodome
+scikit-image
+scipy
+matplotlib
