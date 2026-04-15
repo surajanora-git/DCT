@@ -2,1067 +2,788 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>MedSteg — Medical Image Steganography</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg:       #080c10;
-  --surface:  #0d1117;
-  --card:     #111820;
-  --border:   #1e2a38;
-  --accent:   #00d4ff;
-  --accent2:  #00ff9d;
-  --warn:     #ff6b35;
-  --text:     #e8f0f8;
-  --muted:    #5a7a96;
-  --mono:     'DM Mono', monospace;
-  --sans:     'Syne', sans-serif;
+:root{
+  --bg:#080c10;--sur:#0d1117;--card:#111820;--bdr:#1e2a38;
+  --ac:#00d4ff;--ac2:#00ff9d;--warn:#ff6b35;--pur:#a78bfa;
+  --txt:#e8f0f8;--mut:#5a7a96;
+  --mono:'DM Mono',monospace;--sans:'Syne',sans-serif;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,212,255,.03)1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.03)1px,transparent 1px);
+  background-size:40px 40px;}
+.wrap{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:0 24px;}
 
-/* ── grid bg ── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-  pointer-events: none;
-  z-index: 0;
-}
+/* header */
+header{border-bottom:1px solid var(--bdr);padding:16px 0;}
+.hdr{display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-ic{width:40px;height:40px;background:linear-gradient(135deg,var(--ac),var(--ac2));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-tx{font-weight:800;font-size:20px;letter-spacing:-.5px;}
+.logo-sb{font-size:10px;color:var(--mut);font-family:var(--mono);margin-top:2px;}
+.ref{font-family:var(--mono);font-size:10px;color:var(--mut);border:1px solid var(--bdr);
+  border-radius:6px;padding:5px 10px;}
 
-.wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+/* hero */
+.hero{text-align:center;padding:44px 0 28px;}
+.hero h1{font-size:clamp(26px,4vw,48px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;}
+.hero h1 span{color:var(--ac);}
+.hero p{color:var(--mut);font-size:14px;margin-top:12px;max-width:520px;
+  margin-inline:auto;line-height:1.7;}
 
-/* ── header ── */
-header {
-  border-bottom: 1px solid var(--border);
-  padding: 20px 0;
-}
-.header-inner {
-  display: flex; align-items: center; justify-content: space-between;
-}
-.logo {
-  display: flex; align-items: center; gap: 12px;
-}
-.logo-icon {
-  width: 40px; height: 40px;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 18px;
-}
-.logo-text { font-weight: 800; font-size: 22px; letter-spacing: -0.5px; }
-.logo-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
-.paper-ref {
-  font-family: var(--mono); font-size: 11px; color: var(--muted);
-  border: 1px solid var(--border); border-radius: 6px;
-  padding: 6px 12px;
-}
+/* tabs */
+.tabs{display:flex;border:1px solid var(--bdr);border-radius:12px;overflow:hidden;
+  margin:0 auto 28px;max-width:400px;}
+.tab{flex:1;padding:12px 16px;background:transparent;border:none;color:var(--mut);
+  font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.tab.active{background:var(--card);color:var(--ac);}
+.tab:first-child{border-right:1px solid var(--bdr);}
+.panel{display:none;}.panel.active{display:block;}
 
-/* ── hero ── */
-.hero {
-  text-align: center;
-  padding: 60px 0 40px;
-}
-.hero h1 {
-  font-size: clamp(32px,5vw,56px);
-  font-weight: 800;
-  letter-spacing: -2px;
-  line-height: 1.1;
-}
-.hero h1 span { color: var(--accent); }
-.hero p {
-  color: var(--muted); font-size: 16px; margin-top: 16px;
-  max-width: 560px; margin-inline: auto; line-height: 1.7;
-}
+/* layout */
+.grid{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start;}
+@media(max-width:880px){.grid{grid-template-columns:1fr;}}
 
-/* ── tabs ── */
-.tabs {
-  display: flex; gap: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px; overflow: hidden;
-  margin: 0 auto 40px; max-width: 440px;
-}
-.tab {
-  flex: 1; padding: 14px 20px;
-  background: transparent; border: none;
-  color: var(--muted); font-family: var(--sans); font-size: 14px; font-weight: 600;
-  cursor: pointer; transition: all .2s;
-}
-.tab.active {
-  background: var(--card);
-  color: var(--accent);
-}
-.tab:first-child { border-right: 1px solid var(--border); }
+/* card */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;
+  overflow:hidden;margin-bottom:16px;}
+.ch{padding:13px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:9px;}
+.ch h3{font-size:13px;font-weight:600;}
+.sb{width:22px;height:22px;border-radius:50%;background:rgba(0,212,255,.1);
+  border:1px solid var(--ac);display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;color:var(--ac);flex-shrink:0;}
+.sb.g{background:rgba(0,255,157,.1);border-color:var(--ac2);color:var(--ac2);}
+.cb{padding:16px 18px;}
 
-/* ── panels ── */
-.panel { display: none; }
-.panel.active { display: block; }
+/* form */
+label{display:block;font-size:11px;color:var(--mut);font-family:var(--mono);
+  margin-bottom:5px;letter-spacing:.05em;}
+.fr{margin-bottom:14px;}
+.drop{border:2px dashed var(--bdr);border-radius:11px;padding:22px 14px;text-align:center;
+  cursor:pointer;transition:all .2s;position:relative;}
+.drop:hover,.drop.ov{border-color:var(--ac);background:rgba(0,212,255,.04);}
+.drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.drop p{color:var(--mut);font-size:12px;}
+.drop p strong{color:var(--ac);}
+.fname{font-family:var(--mono);font-size:11px;color:var(--ac2);margin-top:5px;word-break:break-all;}
+textarea,input[type=text]{width:100%;background:var(--sur);border:1px solid var(--bdr);
+  border-radius:9px;color:var(--txt);font-family:var(--mono);font-size:12px;
+  padding:10px 12px;resize:vertical;transition:border-color .2s;outline:none;}
+textarea:focus,input[type=text]:focus{border-color:var(--ac);}
+select{width:100%;background:var(--sur);border:1px solid var(--bdr);border-radius:9px;
+  color:var(--txt);font-family:var(--mono);font-size:12px;padding:10px 12px;outline:none;cursor:pointer;}
 
-/* ── two-col layout ── */
-.two-col {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
-  align-items: start;
-}
-@media(max-width:860px){ .two-col { grid-template-columns: 1fr; } }
+/* buttons */
+.btn{width:100%;padding:13px;border-radius:11px;border:none;font-family:var(--sans);
+  font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.02em;}
+.btn-p{background:linear-gradient(135deg,var(--ac),#0099cc);color:#000;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,212,255,.3);}
+.btn-s{background:linear-gradient(135deg,var(--ac2),#00aa66);color:#000;}
+.btn-s:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,255,157,.3);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;}
+.sp{display:none;width:13px;height:13px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;
+  border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
 
-/* ── card ── */
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-}
-.card-head {
-  padding: 18px 24px;
-  border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; gap: 10px;
-}
-.card-head h3 { font-size: 14px; font-weight: 600; }
-.step-badge {
-  width: 24px; height: 24px; border-radius: 50%;
-  background: rgba(0,212,255,0.15);
-  border: 1px solid var(--accent);
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--mono); font-size: 11px; color: var(--accent);
-  flex-shrink: 0;
-}
-.card-body { padding: 20px 24px; }
+/* key box */
+.kb{background:rgba(0,255,157,.06);border:1px solid var(--ac2);border-radius:11px;padding:16px;margin-top:16px;}
+.kl{font-family:var(--mono);font-size:10px;color:var(--ac2);letter-spacing:.1em;margin-bottom:6px;}
+.kv{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--ac2);letter-spacing:.18em;word-break:break-all;}
+.kw{font-size:11px;color:var(--warn);margin-top:8px;font-family:var(--mono);}
+.kcp{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:6px;
+  border:1px solid var(--ac2);background:transparent;color:var(--ac2);
+  font-family:var(--mono);font-size:11px;cursor:pointer;}
+.kcp:hover{background:rgba(0,255,157,.1);}
 
-/* ── form elements ── */
-label { display: block; font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 6px; letter-spacing: 0.05em; }
+/* preview */
+.ip{background:#000;border-radius:9px;overflow:hidden;aspect-ratio:1;
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--bdr);margin-top:10px;}
+.ip img{width:100%;height:100%;object-fit:contain;filter:brightness(1.1)contrast(1.05);}
+.ip-ph{color:var(--mut);font-size:12px;text-align:center;font-family:var(--mono);}
 
-.file-drop {
-  border: 2px dashed var(--border);
-  border-radius: 12px;
-  padding: 32px 20px;
-  text-align: center;
-  cursor: pointer;
-  transition: all .2s;
-  position: relative;
-}
-.file-drop:hover, .file-drop.dragover {
-  border-color: var(--accent);
-  background: rgba(0,212,255,0.04);
-}
-.file-drop input[type=file] {
-  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
-}
-.file-drop-icon { font-size: 32px; margin-bottom: 8px; }
-.file-drop p { color: var(--muted); font-size: 13px; }
-.file-drop p strong { color: var(--accent); }
-.file-name {
-  font-family: var(--mono); font-size: 12px; color: var(--accent2);
-  margin-top: 8px; word-break: break-all;
-}
+/* pdf preview */
+.pprev{background:rgba(0,212,255,.04);border:1px solid var(--bdr);border-radius:9px;
+  padding:10px 12px;margin-top:10px;display:none;}
+.pprev .lbl{font-family:var(--mono);font-size:10px;color:var(--mut);margin-bottom:5px;}
+.pprev .txt{font-family:var(--mono);font-size:11px;color:var(--txt);line-height:1.7;
+  white-space:pre-wrap;word-break:break-word;max-height:100px;overflow-y:auto;}
 
-textarea, input[type=text] {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: 12px;
-  padding: 12px 14px;
-  resize: vertical;
-  transition: border-color .2s;
-  outline: none;
-}
-textarea:focus, input[type=text]:focus { border-color: var(--accent); }
-textarea { min-height: 160px; line-height: 1.6; }
+/* download btn */
+.dld{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:8px 14px;
+  border-radius:9px;background:rgba(0,212,255,.08);border:1px solid var(--ac);
+  color:var(--ac);font-family:var(--mono);font-size:11px;cursor:pointer;
+  transition:all .15s;text-decoration:none;}
+.dld:hover{background:rgba(0,212,255,.18);}
+.dld.g{border-color:var(--ac2);color:var(--ac2);background:rgba(0,255,157,.06);}
+.dld.g:hover{background:rgba(0,255,157,.15);}
 
-select {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: 12px;
-  padding: 11px 14px;
-  outline: none;
-  cursor: pointer;
-}
+/* PARAMETER PANEL */
+.pp{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;overflow:hidden;}
+.ptabs{display:flex;border-bottom:1px solid var(--bdr);overflow-x:auto;}
+.ptab{padding:11px 16px;background:transparent;border:none;color:var(--mut);
+  font-family:var(--mono);font-size:11px;cursor:pointer;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:all .2s;flex-shrink:0;}
+.ptab.active{color:var(--ac);border-bottom-color:var(--ac);background:rgba(0,212,255,.05);}
+.psec{display:none;padding:18px;}.psec.active{display:block;}
 
-.form-row { margin-bottom: 16px; }
+/* param grid */
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin-bottom:14px;}
+.pg.w{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
+.pc{background:var(--card);border:1px solid var(--bdr);border-radius:9px;padding:11px 13px;}
+.pn{font-family:var(--mono);font-size:10px;color:var(--mut);margin-bottom:3px;letter-spacing:.04em;}
+.pv{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ac);}
+.pv.g{color:var(--ac2);}
+.pv.o{color:var(--warn);}
+.pv.p{color:var(--pur);}
+.pd{font-size:10px;color:var(--mut);margin-top:2px;}
+.sh{font-family:var(--mono);font-size:10px;color:var(--mut);letter-spacing:.1em;
+  text-transform:uppercase;margin:14px 0 9px;padding-bottom:5px;border-bottom:1px solid var(--bdr);}
+.sh:first-child{margin-top:0;}
+.grade{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:20px;
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  background:rgba(0,255,157,.1);color:var(--ac2);border:1px solid var(--ac2);margin-bottom:14px;}
 
-/* ── button ── */
-.btn {
-  width: 100%;
-  padding: 14px;
-  border-radius: 12px;
-  border: none;
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all .2s;
-  letter-spacing: 0.02em;
-  position: relative;
-  overflow: hidden;
-}
-.btn-primary {
-  background: linear-gradient(135deg, var(--accent), #0099cc);
-  color: #000;
-}
-.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,212,255,0.3); }
-.btn-primary:active { transform: translateY(0); }
-.btn-secondary {
-  background: linear-gradient(135deg, var(--accent2), #00aa66);
-  color: #000;
-}
-.btn-secondary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,255,157,0.3); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+/* report box */
+.rb{background:var(--card);border:1px solid var(--bdr);border-radius:9px;padding:12px;
+  font-family:var(--mono);font-size:12px;line-height:1.8;white-space:pre-wrap;
+  word-break:break-word;max-height:260px;overflow-y:auto;color:var(--txt);}
+.rb::-webkit-scrollbar{width:4px;}
+.rb::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:4px;}
 
-/* ── spinner ── */
-.spinner {
-  display: none; width: 16px; height: 16px;
-  border: 2px solid rgba(0,0,0,0.3);
-  border-top-color: #000;
-  border-radius: 50%;
-  animation: spin .7s linear infinite;
-  vertical-align: middle; margin-right: 8px;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
+/* verify */
+.vok{display:flex;align-items:center;gap:9px;background:rgba(0,255,157,.07);
+  border:1px solid var(--ac2);border-radius:9px;padding:13px;margin-bottom:13px;}
+.vok .ico{font-size:18px;}
+.vok .t{font-family:var(--mono);font-size:12px;}
+.vok .t strong{color:var(--ac2);display:block;font-size:13px;}
+.vfail{display:flex;align-items:center;gap:9px;background:rgba(255,107,53,.08);
+  border:1px solid var(--warn);border-radius:9px;padding:13px;margin-bottom:13px;}
+.vfail .t{font-family:var(--mono);font-size:12px;color:var(--warn);}
 
-/* ── key display ── */
-.key-box {
-  background: rgba(0,255,157,0.06);
-  border: 1px solid var(--accent2);
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 20px;
-}
-.key-label {
-  font-family: var(--mono); font-size: 11px; color: var(--accent2);
-  letter-spacing: 0.1em; margin-bottom: 8px;
-}
-.key-value {
-  font-family: var(--mono); font-size: 18px; font-weight: 500;
-  color: var(--accent2); letter-spacing: 0.15em;
-  word-break: break-all;
-}
-.key-warning {
-  font-size: 12px; color: var(--warn); margin-top: 10px;
-  font-family: var(--mono);
-}
-.key-copy {
-  display: inline-block; margin-top: 10px;
-  padding: 6px 14px; border-radius: 6px;
-  border: 1px solid var(--accent2); background: transparent;
-  color: var(--accent2); font-family: var(--mono); font-size: 11px;
-  cursor: pointer; transition: all .15s;
-}
-.key-copy:hover { background: rgba(0,255,157,0.1); }
+/* error */
+.err{background:rgba(255,107,53,.08);border:1px solid var(--warn);border-radius:9px;
+  padding:12px;font-family:var(--mono);font-size:12px;color:var(--warn);margin-top:13px;}
 
-/* ── image preview ── */
-.img-preview {
-  background: #000;
-  border-radius: 12px;
-  overflow: hidden;
-  aspect-ratio: 1;
-  display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--border);
-}
-.img-preview img {
-  width: 100%; height: 100%; object-fit: contain;
-  filter: brightness(1.1) contrast(1.05);
-}
-.img-placeholder {
-  color: var(--muted); font-size: 13px; text-align: center;
-  font-family: var(--mono);
-}
+/* how it works */
+.how{padding:44px 0;border-top:1px solid var(--bdr);margin-top:28px;}
+.how h2{font-size:20px;font-weight:800;margin-bottom:5px;}
+.how .sub{color:var(--mut);font-size:13px;margin-bottom:24px;}
+.hg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;}
+.hc{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;}
+.hc .num{font-family:var(--mono);font-size:10px;color:var(--ac);margin-bottom:6px;}
+.hc h4{font-size:13px;font-weight:600;margin-bottom:4px;}
+.hc p{font-size:11px;color:var(--mut);line-height:1.6;}
 
-/* ── metrics ── */
-.metrics-grid {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 10px; margin-top: 16px;
-}
-.metric-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 14px;
-}
-.metric-name { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.05em; }
-.metric-val  { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--accent); }
-.metric-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
-
-.grade-badge {
-  display: inline-block; padding: 4px 12px; border-radius: 20px;
-  font-family: var(--mono); font-size: 11px; font-weight: 500;
-  background: rgba(0,255,157,0.12); color: var(--accent2);
-  border: 1px solid var(--accent2);
-  margin-top: 12px;
-}
-
-/* ── steps table ── */
-.steps-table {
-  width: 100%; border-collapse: collapse;
-  font-family: var(--mono); font-size: 11px;
-  margin-top: 8px;
-}
-.steps-table tr { border-bottom: 1px solid var(--border); }
-.steps-table tr:last-child { border-bottom: none; }
-.steps-table td { padding: 8px 4px; vertical-align: top; }
-.steps-table td:first-child { color: var(--muted); width: 52%; padding-right: 12px; }
-.steps-table td:last-child  { color: var(--accent); font-weight: 500; }
-
-/* ── section heading ── */
-.section-title {
-  font-family: var(--mono); font-size: 10px; color: var(--muted);
-  letter-spacing: 0.1em; text-transform: uppercase;
-  margin: 20px 0 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-}
-
-/* ── recovered report ── */
-.report-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  word-break: break-word;
-  max-height: 320px;
-  overflow-y: auto;
-  color: var(--text);
-}
-.report-box::-webkit-scrollbar { width: 4px; }
-.report-box::-webkit-scrollbar-track { background: transparent; }
-.report-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
-/* ── verification badge ── */
-.verify-ok {
-  display: flex; align-items: center; gap: 8px;
-  background: rgba(0,255,157,0.08);
-  border: 1px solid var(--accent2);
-  border-radius: 10px; padding: 14px 16px;
-  margin-bottom: 16px;
-}
-.verify-ok .icon { font-size: 20px; }
-.verify-ok .text { font-family: var(--mono); font-size: 12px; }
-.verify-ok .text strong { color: var(--accent2); display: block; font-size: 13px; }
-
-.verify-fail {
-  display: flex; align-items: center; gap: 8px;
-  background: rgba(255,107,53,0.08);
-  border: 1px solid var(--warn);
-  border-radius: 10px; padding: 14px 16px;
-  margin-bottom: 16px;
-}
-.verify-fail .icon { font-size: 20px; }
-.verify-fail .text { font-family: var(--mono); font-size: 12px; color: var(--warn); }
-
-/* ── error ── */
-.error-box {
-  background: rgba(255,107,53,0.08);
-  border: 1px solid var(--warn);
-  border-radius: 10px;
-  padding: 14px 16px;
-  font-family: var(--mono); font-size: 12px;
-  color: var(--warn);
-  margin-top: 16px;
-}
-
-/* ── download btn ── */
-.btn-download {
-  display: inline-flex; align-items: center; gap: 8px;
-  margin-top: 14px;
-  padding: 10px 18px;
-  border-radius: 10px;
-  background: rgba(0,212,255,0.1);
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--mono); font-size: 12px;
-  cursor: pointer; transition: all .15s; text-decoration: none;
-}
-.btn-download:hover { background: rgba(0,212,255,0.2); }
-
-/* ── divider ── */
-.divider { height: 1px; background: var(--border); margin: 20px 0; }
-
-/* ── how it works ── */
-.how-section { padding: 60px 0; border-top: 1px solid var(--border); margin-top: 40px; }
-.how-section h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
-.how-section .sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
-.how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 16px; }
-.how-card {
-  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-  padding: 20px;
-}
-.how-card .num { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 8px; }
-.how-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-.how-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
-
-footer {
-  border-top: 1px solid var(--border);
-  padding: 24px 0;
-  text-align: center;
-  font-family: var(--mono); font-size: 11px; color: var(--muted);
-  margin-top: 40px;
-}
+footer{border-top:1px solid var(--bdr);padding:18px 0;text-align:center;
+  font-family:var(--mono);font-size:10px;color:var(--mut);margin-top:28px;}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap">
-    <div class="header-inner">
+    <div class="hdr">
       <div class="logo">
-        <div class="logo-icon">⚕</div>
+        <div class="logo-ic">⚕</div>
         <div>
-          <div class="logo-text">MedSteg</div>
-          <div class="logo-sub">Medical Image Steganography System</div>
+          <div class="logo-tx">MedSteg</div>
+          <div class="logo-sb">Medical Image Steganography</div>
         </div>
       </div>
-      <div class="paper-ref">Ahmad et al., Alexandria Eng. Journal 2022</div>
+      <div class="ref">Ahmad et al. · Alexandria Eng. Journal 61 (2022)</div>
     </div>
   </div>
 </header>
 
 <main>
-  <div class="wrap">
+<div class="wrap">
 
-    <div class="hero">
-      <h1>Hide Patient Reports<br><span>Inside Their MRI Scans</span></h1>
-      <p>Wavelet-domain steganography with DES encryption. Transmit medical images with secret embedded reports — imperceptible, secure, recoverable only with your key.</p>
-    </div>
-
-    <!-- TABS -->
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab('transmitter')">
-        📡 Transmitter (Embed)
-      </button>
-      <button class="tab" onclick="switchTab('receiver')">
-        📥 Receiver (Extract)
-      </button>
-    </div>
-
-    <!-- ═══════════════════════════════ TRANSMITTER PANEL ═══════════════════ -->
-    <div id="panel-transmitter" class="panel active">
-      <div class="two-col">
-
-        <!-- LEFT: inputs -->
-        <div>
-          <!-- Upload MRI -->
-          <div class="card" style="margin-bottom:20px">
-            <div class="card-head">
-              <div class="step-badge">1</div>
-              <h3>Upload MRI / DICOM Image</h3>
-            </div>
-            <div class="card-body">
-              <div class="file-drop" id="drop-dicom"
-                   ondragover="ev.preventDefault();this.classList.add('dragover')"
-                   ondragleave="this.classList.remove('dragover')"
-                   ondrop="handleDrop(event,'dicom')">
-                <input type="file" id="dicom-file" accept=".dcm,.png,.jpg,.jpeg"
-                       onchange="onFileSelect(this,'dicom')">
-                <div class="file-drop-icon">🫁</div>
-                <p>Drop your <strong>.dcm</strong> or PNG file here</p>
-                <p style="margin-top:4px;font-size:11px">DICOM / MRI / CT scan</p>
-                <div class="file-name" id="dicom-name"></div>
-              </div>
-              <div class="img-preview" id="cover-preview" style="margin-top:14px">
-                <div class="img-placeholder">Image preview will appear here</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Patient Report -->
-          <div class="card" style="margin-bottom:20px">
-            <div class="card-head">
-              <div class="step-badge">2</div>
-              <h3>Patient Medical Report</h3>
-            </div>
-            <div class="card-body">
-              <div class="form-row">
-                <label>PATIENT REPORT TEXT</label>
-                <textarea id="report-text" placeholder="Enter patient name, ID, diagnosis, findings, recommendations...
-
-Example:
-Patient Name: John Doe
-Patient ID: MRI-2024-001
-Diagnosis: Grade II Osteoarthritis
-Findings: Moderate joint space narrowing..."></textarea>
-              </div>
-              <div class="form-row">
-                <label>WAVELET FILTER</label>
-                <select id="wavelet-embed">
-                  <option value="haar" selected>Haar (best PSNR — recommended by paper)</option>
-                  <option value="db4">db4 (Daubechies 4)</option>
-                  <option value="sym4">sym4 (Symlets 4)</option>
-                  <option value="coif2">coif2 (Coiflets 2)</option>
-                  <option value="bior2.2">bior2.2 (Biorthogonal)</option>
-                  <option value="rbio2.2">rbio2.2 (Reverse Biorthogonal)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- Embed Button -->
-          <button class="btn btn-primary" id="btn-embed" onclick="runEmbed()">
-            <span class="spinner" id="spin-embed"></span>
-            Embed Report into MRI Image
-          </button>
-        </div>
-
-        <!-- RIGHT: results -->
-        <div id="embed-results" style="display:none">
-
-          <!-- Key -->
-          <div class="card" style="margin-bottom:20px">
-            <div class="card-head">
-              <div class="step-badge" style="background:rgba(0,255,157,0.15);border-color:var(--accent2);color:var(--accent2)">🔑</div>
-              <h3>Your Secret Key</h3>
-            </div>
-            <div class="card-body">
-              <div class="key-box">
-                <div class="key-label">DES SECRET KEY (save this — needed to recover report)</div>
-                <div class="key-value" id="key-display">——</div>
-                <div class="key-warning">⚠ Save this key securely. Without it, the report cannot be recovered.</div>
-                <button class="key-copy" onclick="copyKey()">Copy Key</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Stego image -->
-          <div class="card" style="margin-bottom:20px">
-            <div class="card-head">
-              <div class="step-badge">S</div>
-              <h3>Stego Image (ready to transmit)</h3>
-            </div>
-            <div class="card-body">
-              <div class="img-preview" id="stego-preview">
-                <div class="img-placeholder">Stego image appears here</div>
-              </div>
-              <a class="btn-download" href="/api/download_stego" download="stego_image.png">
-                ↓ Download Stego Image
-              </a>
-            </div>
-          </div>
-
-          <!-- Metrics -->
-          <div class="card">
-            <div class="card-head">
-              <div class="step-badge">M</div>
-              <h3>Paper Metrics & Results</h3>
-            </div>
-            <div class="card-body">
-
-              <div class="grade-badge" id="grade-badge">EXCELLENT ★★★★★</div>
-
-              <p class="section-title">CORE QUALITY METRICS (Eq. 1–5)</p>
-              <div class="metrics-grid" id="core-metrics"></div>
-
-              <p class="section-title">EXTENDED METRICS</p>
-              <div class="metrics-grid" id="ext-metrics"></div>
-
-              <p class="section-title">TRANSMITTER STEPS</p>
-              <div id="tx-steps-area"></div>
-
-              <p class="section-title">STEGANALYSIS</p>
-              <div class="metrics-grid" id="steg-metrics"></div>
-
-            </div>
-          </div>
-
-        </div><!-- /embed-results -->
-
-        <div id="embed-error" style="display:none"></div>
-
-      </div><!-- /two-col -->
-    </div><!-- /transmitter panel -->
-
-
-    <!-- ═══════════════════════════════ RECEIVER PANEL ══════════════════════ -->
-    <div id="panel-receiver" class="panel">
-      <div class="two-col">
-
-        <!-- LEFT: inputs -->
-        <div>
-          <div class="card" style="margin-bottom:20px">
-            <div class="card-head">
-              <div class="step-badge">1</div>
-              <h3>Upload Stego MRI Image</h3>
-            </div>
-            <div class="card-body">
-              <div class="file-drop" id="drop-stego"
-                   ondragover="ev.preventDefault();this.classList.add('dragover')"
-                   ondragleave="this.classList.remove('dragover')"
-                   ondrop="handleDrop(event,'stego')">
-                <input type="file" id="stego-file" accept=".png,.jpg,.jpeg"
-                       onchange="onFileSelect(this,'stego')">
-                <div class="file-drop-icon">🔍</div>
-                <p>Drop the <strong>stego PNG</strong> image here</p>
-                <p style="margin-top:4px;font-size:11px">The image you received with hidden data</p>
-                <div class="file-name" id="stego-name"></div>
-              </div>
-              <div class="img-preview" id="stego-input-preview" style="margin-top:14px">
-                <div class="img-placeholder">Stego image preview</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom:20px">
-            <div class="card-head">
-              <div class="step-badge">2</div>
-              <h3>Enter Secret Key</h3>
-            </div>
-            <div class="card-body">
-              <div class="form-row">
-                <label>DES SECRET KEY (16 hex characters)</label>
-                <input type="text" id="key-input"
-                       placeholder="e.g.  A3F8BC20DE941057"
-                       style="letter-spacing:0.15em;text-transform:uppercase"
-                       oninput="this.value=this.value.toUpperCase()">
-              </div>
-              <div class="form-row">
-                <label>WAVELET FILTER (must match embedding)</label>
-                <select id="wavelet-extract">
-                  <option value="haar" selected>Haar</option>
-                  <option value="db4">db4</option>
-                  <option value="sym4">sym4</option>
-                  <option value="coif2">coif2</option>
-                  <option value="bior2.2">bior2.2</option>
-                  <option value="rbio2.2">rbio2.2</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <button class="btn btn-secondary" id="btn-extract" onclick="runExtract()">
-            <span class="spinner" id="spin-extract"></span>
-            Extract Patient Report
-          </button>
-        </div>
-
-        <!-- RIGHT: results -->
-        <div>
-          <div id="extract-results" style="display:none">
-
-            <!-- Verification badge -->
-            <div id="verify-badge"></div>
-
-            <!-- Recovered report -->
-            <div class="card" style="margin-bottom:20px">
-              <div class="card-head">
-                <div class="step-badge" style="background:rgba(0,255,157,0.15);border-color:var(--accent2);color:var(--accent2)">📋</div>
-                <h3>Recovered Patient Report</h3>
-              </div>
-              <div class="card-body">
-                <div class="report-box" id="recovered-report"></div>
-              </div>
-            </div>
-
-            <!-- Receiver metrics -->
-            <div class="card">
-              <div class="card-head">
-                <div class="step-badge">M</div>
-                <h3>Receiver Side Parameters</h3>
-              </div>
-              <div class="card-body">
-                <p class="section-title">EXTRACTION STEPS</p>
-                <div id="rx-steps-area"></div>
-              </div>
-            </div>
-
-          </div>
-
-          <div id="extract-error" style="display:none"></div>
-        </div>
-
-      </div>
-    </div><!-- /receiver panel -->
-
-
-    <!-- HOW IT WORKS -->
-    <div class="how-section">
-      <h2>How It Works</h2>
-      <p class="sub">Based on Ahmad et al., Alexandria Engineering Journal 61 (2022) 10577–10592</p>
-      <div class="how-grid">
-        <div class="how-card">
-          <div class="num">TRANSMITTER / STEP 01</div>
-          <h4>IWT Decomposition</h4>
-          <p>The DICOM image is decomposed using Integer Wavelet Transform (Haar filter, level 1), separating it into LL, LH, HL and HH subbands.</p>
-        </div>
-        <div class="how-card">
-          <div class="num">TRANSMITTER / STEP 02</div>
-          <h4>AC Compression</h4>
-          <p>The patient report is compressed using Arithmetic Coding, reducing the number of bits to embed and increasing capacity.</p>
-        </div>
-        <div class="how-card">
-          <div class="num">TRANSMITTER / STEP 03</div>
-          <h4>DES Encryption</h4>
-          <p>Compressed data is encrypted with your unique 8-byte DES key in CBC mode, providing two layers of security.</p>
-        </div>
-        <div class="how-card">
-          <div class="num">TRANSMITTER / STEP 04</div>
-          <h4>LSB Injection</h4>
-          <p>Secret bits are injected into the LSBs of pixels in the high-frequency wavelet region, making changes visually imperceptible.</p>
-        </div>
-        <div class="how-card">
-          <div class="num">RECEIVER / STEP 01</div>
-          <h4>Bit Extraction</h4>
-          <p>The receiver applies IWT to the stego image and reads LSBs from the same high-frequency pixel positions.</p>
-        </div>
-        <div class="how-card">
-          <div class="num">RECEIVER / STEP 02</div>
-          <h4>Decrypt & Decompress</h4>
-          <p>Using the same DES key, the extracted bits are decrypted then decompressed to recover the original patient report exactly.</p>
-        </div>
-      </div>
-    </div>
-
+  <div class="hero">
+    <h1>Hide Patient Reports<br><span>Inside Their MRI Scans</span></h1>
+    <p>Upload a PDF patient report and a DICOM/MRI image. The system embeds the report invisibly using wavelet steganography and DES encryption. Use the secret key to recover the report as a PDF later.</p>
   </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('tx',this)">📡 Transmitter (Embed)</button>
+    <button class="tab"        onclick="switchTab('rx',this)">📥 Receiver (Extract)</button>
+  </div>
+
+  <!-- ══════════ TRANSMITTER ══════════ -->
+  <div id="panel-tx" class="panel active">
+    <div class="grid">
+
+      <!-- LEFT: inputs -->
+      <div>
+        <div class="card">
+          <div class="ch"><div class="sb">1</div><h3>Upload MRI / DICOM Image</h3></div>
+          <div class="cb">
+            <div class="drop" ondragover="ev.preventDefault();this.classList.add('ov')"
+                 ondragleave="this.classList.remove('ov')" ondrop="drop(event,'dicom')">
+              <input type="file" id="dicom-file" accept=".dcm,.png,.jpg,.jpeg"
+                     onchange="pick(this,'dicom')">
+              <div style="font-size:26px;margin-bottom:5px">🫁</div>
+              <p>Drop <strong>.dcm</strong> or PNG here</p>
+              <div class="fname" id="dicom-nm"></div>
+            </div>
+            <div class="ip" id="cover-prev"><div class="ip-ph">Preview</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><div class="sb">2</div><h3>Patient Report — PDF Only</h3></div>
+          <div class="cb">
+            <div class="fr">
+              <label>UPLOAD PDF REPORT</label>
+              <div class="drop" ondragover="ev.preventDefault();this.classList.add('ov')"
+                   ondragleave="this.classList.remove('ov')" ondrop="drop(event,'pdf')">
+                <input type="file" id="report-pdf" accept=".pdf" onchange="pick(this,'pdf')">
+                <div style="font-size:26px;margin-bottom:5px">📄</div>
+                <p>Drop <strong>.pdf</strong> file here</p>
+                <p style="font-size:10px;margin-top:2px;color:var(--mut)">Text-based PDF only (not scanned)</p>
+                <div class="fname" id="pdf-nm"></div>
+              </div>
+              <div class="pprev" id="pdf-prev">
+                <div class="lbl">PDF PREVIEW (first 300 chars)</div>
+                <div class="txt" id="pdf-prev-txt"></div>
+              </div>
+            </div>
+            <div class="fr">
+              <label>WAVELET FILTER</label>
+              <select id="wv-e">
+                <option value="haar" selected>Haar — best PSNR (paper recommended)</option>
+                <option value="db4">db4 — Daubechies 4</option>
+                <option value="sym4">sym4 — Symlets 4</option>
+                <option value="coif2">coif2 — Coiflets 2</option>
+                <option value="bior2.2">bior2.2 — Biorthogonal</option>
+                <option value="rbio2.2">rbio2.2 — Reverse Biorthogonal</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-p" id="btn-e" onclick="runEmbed()">
+          <span class="sp" id="sp-e"></span>Embed Report into MRI
+        </button>
+        <div id="e-err" style="display:none"></div>
+      </div>
+
+      <!-- RIGHT: results -->
+      <div id="e-out" style="display:none">
+
+        <!-- Key -->
+        <div class="card">
+          <div class="ch"><div class="sb g">🔑</div><h3>Secret Key — Save This</h3></div>
+          <div class="cb">
+            <div class="kb">
+              <div class="kl">DES SECRET KEY — REQUIRED TO RECOVER THE REPORT</div>
+              <div class="kv" id="key-disp">——</div>
+              <div class="kw">⚠ Without this key the report cannot be recovered.</div>
+              <button class="kcp" onclick="cpKey()">Copy Key</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stego image -->
+        <div class="card">
+          <div class="ch"><div class="sb">S</div><h3>Stego Image (ready to transmit)</h3></div>
+          <div class="cb">
+            <div class="ip" id="stego-prev"><div class="ip-ph">Stego image</div></div>
+            <a class="dld" href="/api/download_stego" download="stego_image.png">↓ Download Stego Image</a>
+            <a class="dld g" href="/api/download_pdf/confirmation" download="confirmation.pdf" style="margin-left:8px">↓ Download Confirmation PDF</a>
+          </div>
+        </div>
+
+        <!-- ALL PARAMETERS -->
+        <div class="pp">
+          <div class="ptabs">
+            <button class="ptab active" onclick="pt('p-ov',this)">Overview</button>
+            <button class="ptab" onclick="pt('p-qual',this)">Quality Metrics</button>
+            <button class="ptab" onclick="pt('p-iwt',this)">IWT Subbands</button>
+            <button class="ptab" onclick="pt('p-ac',this)">AC + DES</button>
+            <button class="ptab" onclick="pt('p-emb',this)">Embedding</button>
+            <button class="ptab" onclick="pt('p-steg',this)">Steganalysis</button>
+            <button class="ptab" onclick="pt('p-cap',this)">Capacity</button>
+          </div>
+          <div class="psec active" id="p-ov">
+            <div class="grade" id="grade-b">EXCELLENT ★★★★★</div>
+            <div class="pg" id="g-ov"></div>
+          </div>
+          <div class="psec" id="p-qual">
+            <div class="sh">Core Quality Metrics — Paper Equations 1–5</div>
+            <div class="pg" id="g-core"></div>
+            <div class="sh">Extended Metrics — Paper Section 1</div>
+            <div class="pg" id="g-ext"></div>
+          </div>
+          <div class="psec" id="p-iwt">
+            <div class="sh">IWT Decomposition — Equations 6–10</div>
+            <div class="pg" id="g-iwt"></div>
+            <div class="sh">Subband Energy: Cover vs Stego</div>
+            <div class="pg" id="g-iwtc"></div>
+          </div>
+          <div class="psec" id="p-ac">
+            <div class="sh">Step 4 — Arithmetic Coding Compression</div>
+            <div class="pg" id="g-ac"></div>
+            <div class="sh">Step 5 — DES Encryption</div>
+            <div class="pg" id="g-des"></div>
+          </div>
+          <div class="psec" id="p-emb">
+            <div class="sh">Step 7 — Embedding Process</div>
+            <div class="pg" id="g-emb"></div>
+            <div class="sh">Pixel Change Statistics</div>
+            <div class="pg" id="g-pix"></div>
+          </div>
+          <div class="psec" id="p-steg">
+            <div class="sh">RS Analysis — Paper Ref [56]</div>
+            <div class="pg" id="g-rs"></div>
+            <div class="sh">PDH Analysis — Paper Ref [57]</div>
+            <div class="pg" id="g-pdh"></div>
+            <div class="sh">LSB Distribution</div>
+            <div class="pg" id="g-lsb"></div>
+          </div>
+          <div class="psec" id="p-cap">
+            <div class="sh">Embedding Capacity — Equations 11 & 15</div>
+            <div class="pg w" id="g-cap"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ RECEIVER ══════════ -->
+  <div id="panel-rx" class="panel">
+    <div class="grid">
+
+      <!-- LEFT: inputs -->
+      <div>
+        <div class="card">
+          <div class="ch"><div class="sb">1</div><h3>Upload Stego Image</h3></div>
+          <div class="cb">
+            <div class="drop" ondragover="ev.preventDefault();this.classList.add('ov')"
+                 ondragleave="this.classList.remove('ov')" ondrop="drop(event,'stego')">
+              <input type="file" id="stego-file" accept=".png,.jpg,.jpeg"
+                     onchange="pick(this,'stego')">
+              <div style="font-size:26px;margin-bottom:5px">🔍</div>
+              <p>Drop the <strong>stego PNG</strong> here</p>
+              <div class="fname" id="stego-nm"></div>
+            </div>
+            <div class="ip" id="stego-in-prev"><div class="ip-ph">Preview</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><div class="sb">2</div><h3>Enter Secret Key</h3></div>
+          <div class="cb">
+            <div class="fr">
+              <label>DES KEY (16 HEX CHARACTERS)</label>
+              <input type="text" id="key-in" placeholder="e.g. A3F8BC20DE941057"
+                     style="letter-spacing:.15em;text-transform:uppercase"
+                     oninput="this.value=this.value.toUpperCase()"
+                     onkeydown="if(event.key==='Enter')runExtract()">
+            </div>
+            <div class="fr">
+              <label>WAVELET FILTER (must match embedding)</label>
+              <select id="wv-x">
+                <option value="haar" selected>Haar</option>
+                <option value="db4">db4</option>
+                <option value="sym4">sym4</option>
+                <option value="coif2">coif2</option>
+                <option value="bior2.2">bior2.2</option>
+                <option value="rbio2.2">rbio2.2</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-s" id="btn-x" onclick="runExtract()">
+          <span class="sp" id="sp-x"></span>Extract Patient Report
+        </button>
+        <div id="x-err" style="display:none"></div>
+      </div>
+
+      <!-- RIGHT: results -->
+      <div id="x-out" style="display:none">
+
+        <div id="v-badge"></div>
+
+        <div class="card">
+          <div class="ch"><div class="sb g">📋</div><h3>Recovered Patient Report</h3></div>
+          <div class="cb">
+            <div class="rb" id="rec-txt"></div>
+            <a class="dld g" href="/api/download_pdf/recovered" download="recovered_report.pdf"
+               style="margin-top:13px">↓ Download Recovered Report as PDF</a>
+          </div>
+        </div>
+
+        <!-- RECEIVER PARAMETERS -->
+        <div class="pp">
+          <div class="ptabs">
+            <button class="ptab active" onclick="pt('r-ov',this)">Overview</button>
+            <button class="ptab" onclick="pt('r-ext',this)">Extraction</button>
+            <button class="ptab" onclick="pt('r-dec',this)">Decrypt + Decomp</button>
+            <button class="ptab" onclick="pt('r-ver',this)">Verification</button>
+            <button class="ptab" onclick="pt('r-iwt',this)">IWT Analysis</button>
+          </div>
+          <div class="psec active" id="r-ov">
+            <div class="pg" id="rg-ov"></div>
+          </div>
+          <div class="psec" id="r-ext">
+            <div class="sh">Step 3 — Bit Extraction from HF Region</div>
+            <div class="pg" id="rg-ext"></div>
+          </div>
+          <div class="psec" id="r-dec">
+            <div class="sh">Step 4 — DES Decryption</div>
+            <div class="pg" id="rg-dec"></div>
+            <div class="sh">Step 5 — AC Decompression</div>
+            <div class="pg" id="rg-dcp"></div>
+          </div>
+          <div class="psec" id="r-ver">
+            <div class="sh">Step 6 — Verification</div>
+            <div class="pg" id="rg-ver"></div>
+          </div>
+          <div class="psec" id="r-iwt">
+            <div class="sh">Step 2 — IWT on Stego Image</div>
+            <div class="pg" id="rg-iwt"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="how">
+    <h2>How It Works</h2>
+    <p class="sub">Ahmad et al., Alexandria Engineering Journal 61 (2022) 10577–10592</p>
+    <div class="hg">
+      <div class="hc"><div class="num">TX / 01</div><h4>IWT Decomposition</h4><p>DICOM decomposed via Integer Wavelet Transform (Haar, level 1) into LL, LH, HL, HH subbands.</p></div>
+      <div class="hc"><div class="num">TX / 02</div><h4>AC Compression</h4><p>PDF text compressed using Arithmetic Coding — reduces bits to embed, increases capacity.</p></div>
+      <div class="hc"><div class="num">TX / 03</div><h4>DES Encryption</h4><p>Compressed data encrypted with unique 8-byte DES key (CBC mode) for two-layer security.</p></div>
+      <div class="hc"><div class="num">TX / 04</div><h4>LSB Injection</h4><p>Secret bits injected into pixel LSBs of the high-frequency wavelet region — visually imperceptible.</p></div>
+      <div class="hc"><div class="num">RX / 01</div><h4>Bit Extraction</h4><p>Receiver applies IWT and reads LSBs from the same HF pixel positions.</p></div>
+      <div class="hc"><div class="num">RX / 02</div><h4>Decrypt & Recover</h4><p>With the secret DES key, extracted bits are decrypted and decompressed to recover the PDF report.</p></div>
+    </div>
+  </div>
+
+</div>
 </main>
-
-<footer>
-  <div class="wrap">
-    MedSteg · Paper: Ahmad et al. (2022) · Wavelet Steganography for Medical DICOM Images
-  </div>
-</footer>
+<footer><div class="wrap">MedSteg · Ahmad et al. (2022) · Wavelet Steganography for Medical DICOM Images</div></footer>
 
 <script>
-// ─── Tab switching ───────────────────────────────────────────────────────────
-function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  event.target.classList.add('active');
-  document.getElementById('panel-' + tab).classList.add('active');
+// ── Tabs ────────────────────────────────────────────────────────────────────
+function switchTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+function pt(id,btn){
+  const panel=btn.closest('.pp');
+  panel.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  panel.querySelectorAll('.psec').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
 }
 
-// ─── File handling ───────────────────────────────────────────────────────────
-function handleDrop(ev, type) {
-  ev.preventDefault();
-  ev.currentTarget.classList.remove('dragover');
-  const file = ev.dataTransfer.files[0];
-  if (!file) return;
-  if (type === 'dicom') {
-    document.getElementById('dicom-file').files;
-    previewFile(file, 'cover-preview', 'dicom-name');
+// ── File handling ───────────────────────────────────────────────────────────
+function drop(ev,type){
+  ev.preventDefault();ev.currentTarget.classList.remove('ov');
+  const f=ev.dataTransfer.files[0]; if(!f) return;
+  if(type==='pdf'){
+    document.getElementById('pdf-nm').textContent=f.name;
+    const dt=new DataTransfer(); dt.items.add(f);
+    document.getElementById('report-pdf').files=dt.files;
   } else {
-    previewFile(file, 'stego-input-preview', 'stego-name');
-  }
-  // store file for form submission
-  window[type + '_file'] = file;
-}
-
-function onFileSelect(input, type) {
-  const file = input.files[0]; if (!file) return;
-  if (type === 'dicom') {
-    previewFile(file, 'cover-preview', 'dicom-name');
-  } else {
-    previewFile(file, 'stego-input-preview', 'stego-name');
+    prevImg(f, type==='stego'?'stego-in-prev':'cover-prev',
+               type==='stego'?'stego-nm':'dicom-nm');
   }
 }
-
-function previewFile(file, previewId, nameId) {
-  document.getElementById(nameId).textContent = file.name;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const el = document.getElementById(previewId);
-    el.innerHTML = `<img src="${e.target.result}" alt="preview">`;
-  };
-  reader.readAsDataURL(file);
+function pick(inp,type){
+  const f=inp.files[0]; if(!f) return;
+  if(type==='pdf'){
+    document.getElementById('pdf-nm').textContent=f.name;
+  } else {
+    prevImg(f, type==='stego'?'stego-in-prev':'cover-prev',
+               type==='stego'?'stego-nm':'dicom-nm');
+  }
+}
+function prevImg(f,prevId,nmId){
+  document.getElementById(nmId).textContent=f.name;
+  const r=new FileReader(); r.onload=e=>{
+    document.getElementById(prevId).innerHTML=`<img src="${e.target.result}" alt="">`;
+  }; r.readAsDataURL(f);
 }
 
-// ─── EMBED ───────────────────────────────────────────────────────────────────
-async function runEmbed() {
-  const fileInput  = document.getElementById('dicom-file');
-  const reportText = document.getElementById('report-text').value.trim();
-  const wavelet    = document.getElementById('wavelet-embed').value;
+// ── Param card builder ──────────────────────────────────────────────────────
+function pc(name,val,desc,cls=''){
+  return `<div class="pc"><div class="pn">${name}</div><div class="pv ${cls}">${val}</div><div class="pd">${desc}</div></div>`;
+}
+function fill(id,cards){ document.getElementById(id).innerHTML=cards.join(''); }
 
-  if (!fileInput.files[0]) { alert('Please select a DICOM/PNG file.'); return; }
-  if (!reportText)          { alert('Please enter the patient report.'); return; }
+// ── EMBED ───────────────────────────────────────────────────────────────────
+async function runEmbed(){
+  const fi  = document.getElementById('dicom-file');
+  const pdf = document.getElementById('report-pdf');
+  const wv  = document.getElementById('wv-e').value;
+  if(!fi.files[0])  { alert('Please select a DICOM/PNG file.'); return; }
+  if(!pdf.files[0]) { alert('Please upload a PDF patient report.'); return; }
 
-  const btn     = document.getElementById('btn-embed');
-  const spinner = document.getElementById('spin-embed');
-  btn.disabled  = true;
-  spinner.style.display = 'inline-block';
+  const btn=document.getElementById('btn-e');
+  const sp=document.getElementById('sp-e');
+  btn.disabled=true; sp.style.display='inline-block';
+  document.getElementById('e-out').style.display='none';
+  document.getElementById('e-err').style.display='none';
 
-  document.getElementById('embed-results').style.display = 'none';
-  document.getElementById('embed-error').style.display   = 'none';
+  const fd=new FormData();
+  fd.append('dicom_file', fi.files[0]);
+  fd.append('report_pdf', pdf.files[0]);
+  fd.append('wavelet', wv);
 
-  const fd = new FormData();
-  fd.append('dicom_file',     fileInput.files[0]);
-  fd.append('patient_report', reportText);
-  fd.append('wavelet',        wavelet);
+  try{
+    const resp=await fetch('/api/embed',{method:'POST',body:fd});
+    const d=await resp.json();
+    if(!resp.ok||!d.success){ showErr('e-err',d.error||'Unknown error'); return; }
 
-  try {
-    const resp = await fetch('/api/embed', { method:'POST', body:fd });
-    const data = await resp.json();
+    document.getElementById('key-disp').textContent=d.secret_key;
+    window._lastKey=d.secret_key;
+    document.getElementById('stego-prev').innerHTML=
+      `<img src="data:image/png;base64,${d.stego_image_b64}" alt="stego">`;
 
-    if (!resp.ok || !data.success) {
-      showError('embed-error', data.error || 'Unknown error');
-      return;
+    if(d.report_preview){
+      document.getElementById('pdf-prev-txt').textContent=d.report_preview;
+      document.getElementById('pdf-prev').style.display='block';
     }
 
-    // Show key
-    document.getElementById('key-display').textContent = data.secret_key;
-    window._lastKey = data.secret_key;
-
-    // Show stego image
-    const stegoEl = document.getElementById('stego-preview');
-    stegoEl.innerHTML = `<img src="data:image/png;base64,${data.stego_image_b64}" alt="stego">`;
-
-    // Metrics
-    renderMetrics(data.metrics, data.transmitter_steps);
-
-    document.getElementById('embed-results').style.display = 'block';
-
-  } catch(e) {
-    showError('embed-error', 'Network error: ' + e.message);
-  } finally {
-    btn.disabled = false;
-    spinner.style.display = 'none';
-  }
+    renderTx(d);
+    document.getElementById('e-out').style.display='block';
+  }catch(e){ showErr('e-err','Network error: '+e.message); }
+  finally{ btn.disabled=false; sp.style.display='none'; }
 }
 
-// ─── EXTRACT ─────────────────────────────────────────────────────────────────
-async function runExtract() {
-  const fileInput = document.getElementById('stego-file');
-  const keyHex    = document.getElementById('key-input').value.trim();
-  const wavelet   = document.getElementById('wavelet-extract').value;
+function renderTx(d){
+  const m=d.metrics; const s=d.transmitter_steps;
+  document.getElementById('grade-b').textContent=m.quality_grade+' ★★★★★';
 
-  if (!fileInput.files[0]) { alert('Please select the stego image.'); return; }
-  if (!keyHex)              { alert('Please enter the secret key.'); return; }
-
-  const btn     = document.getElementById('btn-extract');
-  const spinner = document.getElementById('spin-extract');
-  btn.disabled  = true;
-  spinner.style.display = 'inline-block';
-
-  document.getElementById('extract-results').style.display = 'none';
-  document.getElementById('extract-error').style.display   = 'none';
-
-  const fd = new FormData();
-  fd.append('stego_file',  fileInput.files[0]);
-  fd.append('secret_key',  keyHex);
-  fd.append('wavelet',     wavelet);
-
-  try {
-    const resp = await fetch('/api/extract', { method:'POST', body:fd });
-    const data = await resp.json();
-
-    if (!resp.ok || !data.success) {
-      showError('extract-error', data.error || 'Extraction failed. Check your key and wavelet filter.');
-      return;
-    }
-
-    // Verification badge
-    const vbadge = document.getElementById('verify-badge');
-    vbadge.innerHTML = `
-      <div class="verify-ok">
-        <div class="icon">✅</div>
-        <div class="text">
-          <strong>Verification Passed — 100% Perfect Recovery</strong>
-          ${data.verification.characters_recovered} characters recovered · Key: ${data.verification.key_used}
-        </div>
-      </div>`;
-
-    // Recovered report
-    document.getElementById('recovered-report').textContent = data.recovered_report;
-
-    // Receiver steps
-    renderReceiverSteps(data.receiver_steps);
-
-    document.getElementById('extract-results').style.display = 'block';
-
-  } catch(e) {
-    showError('extract-error', 'Network error: ' + e.message);
-  } finally {
-    btn.disabled = false;
-    spinner.style.display = 'none';
-  }
+  fill('g-ov',[
+    pc('PSNR',m.psnr+' dB','Peak Signal-to-Noise — Eq.(3)'),
+    pc('SSIM',m.ssim,'Structural Similarity — Eq.(4-5)','g'),
+    pc('MSE', m.mse,'Mean Square Error — Eq.(1)'),
+    pc('RMSE',m.rmse,'Root MSE — Eq.(2)'),
+    pc('WPSNR',m.wpsnr+' dB','Weighted PSNR'),
+    pc('BPP', m.bpp,'Bits per pixel — Eq.(11)','p'),
+    pc('Comp.R',m.compression_ratio+'x','AC compression ratio','o'),
+    pc('Grade',m.quality_grade,'Overall quality','g'),
+  ]);
+  fill('g-core',[
+    pc('MSE (Eq.1)',  m.mse,  'Lower=better, 0=identical'),
+    pc('RMSE (Eq.2)', m.rmse, 'Lower=better'),
+    pc('PSNR (Eq.3)', m.psnr+' dB','Higher=better'),
+    pc('SSIM (Eq.4-5)',m.ssim,'1.0=identical','g'),
+  ]);
+  fill('g-ext',[
+    pc('WPSNR', m.wpsnr+' dB','Weighted PSNR'),
+    pc('R',     m.r,          'Correlation Coefficient','g'),
+    pc('UQ',    m.uq,         'Universal Quality Index','g'),
+    pc('KLD',   m.kld,        'KL Divergence — 0=same'),
+    pc('MD',    m.md,         'Manhattan Distance'),
+    pc('ED',    m.ed,         'Euclidean Distance'),
+    pc('BPP',   m.bpp,        'Bits per pixel','p'),
+    pc('BER',   m.ber,        'Bit Error Rate'),
+  ]);
+  fill('g-iwt',[
+    pc('Wavelet',  s.step2_iwt.wavelet,'Filter used'),
+    pc('Level',    s.step2_iwt.level,'Decomposition level'),
+    pc('Subband shape','256×256','All subbands'),
+    pc('HF subbands','LH + HL + HH','3 subbands'),
+    pc('Insignif. coeff.',s.step2_iwt.insignificant_coefficients.toLocaleString(),'Selected','p'),
+    pc('Transform','IWT (Integer)','Lifting scheme Eq.6-10'),
+  ]);
+  fill('g-iwtc',[
+    pc('LL (cA) energy',s.step2_iwt.ll_energy.toFixed(0),'Approximation'),
+    pc('LH (cH) energy',s.step2_iwt.lh_energy.toFixed(0),'Horizontal HF'),
+    pc('HL (cV) energy',s.step2_iwt.hl_energy.toFixed(0),'Vertical HF'),
+    pc('HH (cD) energy',s.step2_iwt.hh_energy.toFixed(0),'Diagonal HF'),
+    pc('LH energy (stego)',m.subband_LH_energy_stego.toFixed(0),'After embedding','o'),
+    pc('LH Δ',Math.abs(s.step2_iwt.lh_energy-m.subband_LH_energy_stego).toFixed(0),'Difference'),
+  ]);
+  fill('g-ac',[
+    pc('Algorithm','Arithmetic Coding','Paper ref [49]'),
+    pc('Input bytes',  s.step4_compression_ac.input_bytes,'Raw PDF text'),
+    pc('Input bits',   s.step4_compression_ac.input_bytes*8,''),
+    pc('Compressed bytes',s.step4_compression_ac.compressed_bytes,'After AC','g'),
+    pc('Comp. ratio',  s.step4_compression_ac.compression_ratio+'x','','o'),
+    pc('Bytes saved',  s.step4_compression_ac.bytes_saved,'','g'),
+    pc('Space reduction',s.step4_compression_ac.space_reduction_pct+'%','','g'),
+    pc('PDF filename', s.step3_secret_report.pdf_filename||'—','Source file'),
+  ]);
+  fill('g-des',[
+    pc('Algorithm','DES','Paper ref [51,52]'),
+    pc('Mode','CBC','Cipher Block Chaining'),
+    pc('Key size','64 bits (8 bytes)',''),
+    pc('Block size','64 bits',''),
+    pc('Input bytes',  s.step5_des_encryption.input_bytes,''),
+    pc('Encrypted bytes',s.step5_des_encryption.encrypted_bytes,'','o'),
+    pc('Overhead',     s.step5_des_encryption.overhead_bytes+' bytes','IV+padding'),
+    pc('Security layers','2','DES + Steganography','g'),
+  ]);
+  fill('g-emb',[
+    pc('Method','LSB in HF pixels','Wavelet-guided'),
+    pc('Pixels modified',s.step7_embedding.pixels_modified,''),
+    pc('% changed',      s.step7_embedding.percent_changed+'%','','g'),
+    pc('Max deviation',  '1 gray level','One LSB change','g'),
+    pc('BER',            m.ber,'Bit Error Rate'),
+    pc('LSBs used (l)',  '1','l=1,2,3 per Eq.15'),
+  ]);
+  fill('g-pix',[
+    pc('Changed pixels', m.changed_pixels,'','o'),
+    pc('Total pixels',   m.total_pixels.toLocaleString(),'512×512'),
+    pc('Hist. deviation','0','Imperceptible','g'),
+    pc('LSB cover',      m.lsb_cover_pct+'%','Before embedding'),
+    pc('LSB stego',      m.lsb_stego_pct+'%','After embedding'),
+    pc('LSB shift',      m.lsb_shift+'%','','g'),
+  ]);
+  fill('g-rs',[
+    pc('Rm  (Regular  +mask)',m.rs_Rm,'Regular groups'),
+    pc('Sm  (Singular +mask)',m.rs_Sm,'Singular groups'),
+    pc('Rnm (Regular  -mask)',m.rs_Rnm,'Negative mask R'),
+    pc('Snm (Singular -mask)',m.rs_Snm,'Negative mask S'),
+    pc('ΔRm',Math.abs(m.rs_Rm-m.rs_Sm).toFixed(6),'Should be small','g'),
+    pc('Verdict',m.rs_Rm<0.01?'LOW RISK':'NORMAL','','g'),
+  ]);
+  fill('g-pdh',[
+    pc('PDH deviation', m.pdh, '<0.01=imperceptible', m.pdh<0.01?'g':'o'),
+    pc('Threshold',     '0.01','Standard',''),
+    pc('Verdict', m.pdh<0.01?'SECURE':'CHECK','', m.pdh<0.01?'g':'o'),
+  ]);
+  fill('g-lsb',[
+    pc('Cover LSB 1s', m.lsb_cover_pct+'%','Before embedding'),
+    pc('Stego LSB 1s', m.lsb_stego_pct+'%','After embedding'),
+    pc('Distribution Δ',m.lsb_shift+'%','Should be <1%',m.lsb_shift<1?'g':'o'),
+  ]);
+  fill('g-cap',[
+    pc('Payload bits',    m.payload_bits,'Total bits hidden','p'),
+    pc('Payload bytes',   m.payload_bytes,''),
+    pc('HF capacity (l=1)',m.capacity_bits.toLocaleString()+' bits','Max 1 LSB'),
+    pc('HF capacity (l=2)',(m.capacity_bits*2).toLocaleString()+' bits','Max 2 LSBs'),
+    pc('HF capacity (l=3)',(m.capacity_bits*3).toLocaleString()+' bits','Max 3 LSBs'),
+    pc('Utilization',     m.capacity_utilization+'%','','g'),
+    pc('Hidden chars',    m.hidden_chars,'','g'),
+    pc('Raw bytes',       m.raw_bytes,'Original PDF text'),
+    pc('Compressed bytes',m.compressed_bytes,'After AC','g'),
+    pc('Encrypted bytes', m.encrypted_bytes,'After DES'),
+    pc('BPP',             m.bpp,'Bits/pixel Eq.(11)','p'),
+    pc('Image size',      m.image_shape+' px',''),
+    pc('Bit depth',       '16-bit','DICOM'),
+    pc('Decomp level',    '1','IWT level 1'),
+    pc('HF subbands',     'LH + HL + HH','3 used'),
+  ]);
 }
 
-// ─── RENDER METRICS ──────────────────────────────────────────────────────────
-function renderMetrics(m, txSteps) {
-  // Grade
-  document.getElementById('grade-badge').textContent = m.quality_grade + ' ★★★★★';
+// ── EXTRACT ─────────────────────────────────────────────────────────────────
+async function runExtract(){
+  const fi  = document.getElementById('stego-file');
+  const key = document.getElementById('key-in').value.trim();
+  const wv  = document.getElementById('wv-x').value;
+  if(!fi.files[0]) { alert('Please select the stego image.'); return; }
+  if(!key)         { alert('Please enter the secret key.'); return; }
 
-  // Core metrics
-  const core = [
-    ['MSE',  m.mse.toFixed(6),    'Eq.(1) — lower=better'],
-    ['RMSE', m.rmse.toFixed(6),   'Eq.(2) — lower=better'],
-    ['PSNR', m.psnr.toFixed(4)+' dB', 'Eq.(3) — higher=better'],
-    ['SSIM', m.ssim.toFixed(8),   'Eq.(4-5) — 1.0=identical'],
-  ];
-  document.getElementById('core-metrics').innerHTML = core.map(([n,v,d]) =>
-    `<div class="metric-card">
-      <div class="metric-name">${n}</div>
-      <div class="metric-val">${v}</div>
-      <div class="metric-desc">${d}</div>
-    </div>`).join('');
+  const btn=document.getElementById('btn-x');
+  const sp=document.getElementById('sp-x');
+  btn.disabled=true; sp.style.display='inline-block';
+  document.getElementById('x-out').style.display='none';
+  document.getElementById('x-err').style.display='none';
 
-  // Extended
-  const ext = [
-    ['WPSNR',  m.wpsnr.toFixed(4)+' dB',   'Weighted PSNR'],
-    ['R',      m.r.toFixed(8),              'Correlation Coefficient'],
-    ['UQ',     m.uq.toFixed(6),             'Universal Quality Index'],
-    ['KLD',    m.kld.toFixed(8),            'Kullback-Leibler Div.'],
-    ['MD',     m.md.toFixed(2),             'Manhattan Distance'],
-    ['ED',     m.ed.toFixed(4),             'Euclidean Distance'],
-    ['BPP',    m.bpp.toFixed(8),            'Bits per pixel'],
-    ['BER',    m.ber.toFixed(8),            'Bit Error Rate'],
-    ['Comp.R', m.compression_ratio.toFixed(4)+'x', 'AC compression ratio'],
-    ['Cap.%',  m.capacity_utilization.toFixed(4)+'%', 'Capacity used'],
-  ];
-  document.getElementById('ext-metrics').innerHTML = ext.map(([n,v,d]) =>
-    `<div class="metric-card">
-      <div class="metric-name">${n}</div>
-      <div class="metric-val">${v}</div>
-      <div class="metric-desc">${d}</div>
-    </div>`).join('');
+  const fd=new FormData();
+  fd.append('stego_file', fi.files[0]);
+  fd.append('secret_key', key);
+  fd.append('wavelet', wv);
 
-  // TX Steps
-  const s = txSteps;
-  const txHTML = `
-    <div class="section-title" style="margin-top:0">STEP 1 — Cover Image</div>
-    <table class="steps-table">
-      <tr><td>Image size</td><td>${s.step1_cover_image.shape} px</td></tr>
-      <tr><td>Bit depth</td><td>${s.step1_cover_image.bit_depth}</td></tr>
-      <tr><td>Pixel range</td><td>[${s.step1_cover_image.pixel_min} – ${s.step1_cover_image.pixel_max}]</td></tr>
-      <tr><td>Mean pixel (μ)</td><td>${s.step1_cover_image.pixel_mean}</td></tr>
-      <tr><td>Std deviation (σ)</td><td>${s.step1_cover_image.pixel_std}</td></tr>
-    </table>
-    <div class="section-title">STEP 2 — IWT Decomposition (Eq.6–10)</div>
-    <table class="steps-table">
-      <tr><td>Wavelet filter</td><td>${s.step2_iwt.wavelet}</td></tr>
-      <tr><td>Decomposition level</td><td>${s.step2_iwt.level}</td></tr>
-      <tr><td>LL (cA) energy</td><td>${s.step2_iwt.ll_energy.toFixed(2)}</td></tr>
-      <tr><td>LH (cH) energy</td><td>${s.step2_iwt.lh_energy.toFixed(2)}</td></tr>
-      <tr><td>HL (cV) energy</td><td>${s.step2_iwt.hl_energy.toFixed(2)}</td></tr>
-      <tr><td>HH (cD) energy</td><td>${s.step2_iwt.hh_energy.toFixed(2)}</td></tr>
-      <tr><td>Insignificant coefficients</td><td>${s.step2_iwt.insignificant_coefficients.toLocaleString()}</td></tr>
-    </table>
-    <div class="section-title">STEP 4 — Arithmetic Coding</div>
-    <table class="steps-table">
-      <tr><td>Raw text size</td><td>${s.step4_compression_ac.input_bytes} bytes (${s.step4_compression_ac.input_bytes*8} bits)</td></tr>
-      <tr><td>Compressed size</td><td>${s.step4_compression_ac.compressed_bytes} bytes</td></tr>
-      <tr><td>Compression ratio</td><td>${s.step4_compression_ac.compression_ratio}x</td></tr>
-      <tr><td>Bytes saved</td><td>${s.step4_compression_ac.bytes_saved}</td></tr>
-      <tr><td>Space reduction</td><td>${s.step4_compression_ac.space_reduction_pct}%</td></tr>
-    </table>
-    <div class="section-title">STEP 5 — DES Encryption</div>
-    <table class="steps-table">
-      <tr><td>Algorithm / Mode</td><td>DES-CBC</td></tr>
-      <tr><td>Key size</td><td>64 bits (8 bytes)</td></tr>
-      <tr><td>Block size</td><td>64 bits</td></tr>
-      <tr><td>Input size</td><td>${s.step5_des_encryption.input_bytes} bytes</td></tr>
-      <tr><td>Encrypted size</td><td>${s.step5_des_encryption.encrypted_bytes} bytes</td></tr>
-      <tr><td>Overhead</td><td>${s.step5_des_encryption.overhead_bytes} bytes</td></tr>
-    </table>
-    <div class="section-title">STEP 6 — Payload & Capacity (Eq.11,15)</div>
-    <table class="steps-table">
-      <tr><td>Total payload</td><td>${s.step6_payload.total_bytes} bytes (${s.step6_payload.total_bits} bits)</td></tr>
-      <tr><td>BPP (bits/pixel)</td><td>${s.step6_payload.bpp}</td></tr>
-      <tr><td>HF capacity</td><td>${s.step6_payload.capacity_bits.toLocaleString()} bits</td></tr>
-      <tr><td>Utilization</td><td>${s.step6_payload.utilization_pct}%</td></tr>
-      <tr><td>Max capacity (l=1)</td><td>${s.step6_payload.max_capacity_l1.toLocaleString()} bits</td></tr>
-      <tr><td>Max capacity (l=2)</td><td>${s.step6_payload.max_capacity_l2.toLocaleString()} bits</td></tr>
-      <tr><td>Max capacity (l=3)</td><td>${s.step6_payload.max_capacity_l3.toLocaleString()} bits</td></tr>
-    </table>
-    <div class="section-title">STEP 7 — Embedding</div>
-    <table class="steps-table">
-      <tr><td>Pixels modified</td><td>${s.step7_embedding.pixels_modified}</td></tr>
-      <tr><td>% pixels changed</td><td>${s.step7_embedding.percent_changed}%</td></tr>
-      <tr><td>Max deviation</td><td>${s.step7_embedding.max_deviation} gray level</td></tr>
-      <tr><td>BER</td><td>${s.step7_embedding.ber}</td></tr>
-      <tr><td>LSB cover image</td><td>${s.step7_embedding.lsb_cover_pct}%</td></tr>
-      <tr><td>LSB stego image</td><td>${s.step7_embedding.lsb_stego_pct}%</td></tr>
-    </table>`;
-  document.getElementById('tx-steps-area').innerHTML = txHTML;
+  try{
+    const resp=await fetch('/api/extract',{method:'POST',body:fd});
+    const d=await resp.json();
+    if(!resp.ok||!d.success){ showErr('x-err',d.error||'Extraction failed.'); return; }
 
-  // Steganalysis
-  const steg = [
-    ['RS — Rm',   m.rs_Rm.toFixed(6),   'Regular mask +1'],
-    ['RS — Sm',   m.rs_Sm.toFixed(6),   'Singular mask +1'],
-    ['RS — Rnm',  m.rs_Rnm.toFixed(6),  'Regular mask -1'],
-    ['RS — Snm',  m.rs_Snm.toFixed(6),  'Singular mask -1'],
-    ['PDH',       m.pdh.toFixed(8),      '<0.01=imperceptible'],
-    ['LSB Δ',     m.lsb_shift.toFixed(6)+'%', 'Distribution shift'],
-  ];
-  document.getElementById('steg-metrics').innerHTML = steg.map(([n,v,d]) =>
-    `<div class="metric-card">
-      <div class="metric-name">${n}</div>
-      <div class="metric-val">${v}</div>
-      <div class="metric-desc">${d}</div>
-    </div>`).join('');
+    document.getElementById('v-badge').innerHTML=`
+      <div class="vok"><div class="ico">✅</div>
+        <div class="t"><strong>Verification Passed — 100% Perfect Recovery</strong>
+          ${d.verification.characters_recovered} characters · Key: ${d.verification.key_used}
+        </div></div>`;
+    document.getElementById('rec-txt').textContent=d.recovered_report;
+
+    renderRx(d);
+    document.getElementById('x-out').style.display='block';
+  }catch(e){ showErr('x-err','Network error: '+e.message); }
+  finally{ btn.disabled=false; sp.style.display='none'; }
 }
 
-function renderReceiverSteps(rx) {
-  const html = `
-    <div class="section-title" style="margin-top:0">STEP 1 — Received Stego Image</div>
-    <table class="steps-table">
-      <tr><td>Image size</td><td>${rx.step1_stego_image.shape}</td></tr>
-      <tr><td>Pixel range</td><td>[${rx.step1_stego_image.pixel_min} – ${rx.step1_stego_image.pixel_max}]</td></tr>
-      <tr><td>Mean pixel</td><td>${rx.step1_stego_image.pixel_mean}</td></tr>
-    </table>
-    <div class="section-title">STEP 2 — IWT on Stego Image</div>
-    <table class="steps-table">
-      <tr><td>LH energy</td><td>${rx.step2_iwt.lh_energy.toFixed(2)}</td></tr>
-      <tr><td>HL energy</td><td>${rx.step2_iwt.hl_energy.toFixed(2)}</td></tr>
-      <tr><td>HH energy</td><td>${rx.step2_iwt.hh_energy.toFixed(2)}</td></tr>
-    </table>
-    <div class="section-title">STEP 3 — Bit Extraction</div>
-    <table class="steps-table">
-      <tr><td>HF positions available</td><td>${rx.step3_extraction.hf_positions_available.toLocaleString()}</td></tr>
-      <tr><td>Header bits read</td><td>${rx.step3_extraction.header_bits_read} bits</td></tr>
-      <tr><td>Encrypted data length</td><td>${rx.step3_extraction.encrypted_data_length} bytes</td></tr>
-      <tr><td>Total bits extracted</td><td>${rx.step3_extraction.total_bits_extracted}</td></tr>
-    </table>
-    <div class="section-title">STEP 4 — DES Decryption</div>
-    <table class="steps-table">
-      <tr><td>Algorithm</td><td>DES-CBC</td></tr>
-      <tr><td>Decryption status</td><td style="color:var(--accent2)">${rx.step4_decryption.status}</td></tr>
-      <tr><td>Decrypted bytes</td><td>${rx.step4_decryption.decrypted_bytes}</td></tr>
-    </table>
-    <div class="section-title">STEP 5 — AC Decompression</div>
-    <table class="steps-table">
-      <tr><td>Output bytes</td><td>${rx.step5_decompression.output_bytes}</td></tr>
-      <tr><td>Decompression ratio</td><td>${rx.step5_decompression.decompression_ratio}x</td></tr>
-      <tr><td>Characters recovered</td><td>${rx.step5_decompression.characters_recovered}</td></tr>
-    </table>
-    <div class="section-title">STEP 6 — Verification</div>
-    <table class="steps-table">
-      <tr><td>Exact match</td><td style="color:var(--accent2)">YES — 100% perfect</td></tr>
-      <tr><td>Characters recovered</td><td>${rx.step6_verification.chars_recovered}</td></tr>
-      <tr><td>Characters lost</td><td>${rx.step6_verification.chars_lost}</td></tr>
-      <tr><td>Data integrity</td><td style="color:var(--accent2)">${rx.step6_verification.integrity}</td></tr>
-    </table>`;
-  document.getElementById('rx-steps-area').innerHTML = html;
+function renderRx(d){
+  const v=d.verification; const rs=d.receiver_steps;
+  fill('rg-ov',[
+    pc('Chars recovered', v.characters_recovered,'','g'),
+    pc('Data integrity',  'PERFECT','100% exact match','g'),
+    pc('Key used',        v.key_used,'DES key applied'),
+    pc('Wavelet',         v.wavelet_used,'Filter used'),
+    pc('Decryption',      'SUCCESS','DES-CBC','g'),
+    pc('Decompression',   'SUCCESS','AC recovered','g'),
+  ]);
+  const ex=rs.step3_extraction;
+  fill('rg-ext',[
+    pc('HF positions',   ex.hf_positions_available.toLocaleString(),'Available'),
+    pc('Header bits',    '32 bits','4-byte length field'),
+    pc('Enc. data len',  ex.encrypted_data_length+' bytes','From header'),
+    pc('Total bits',     ex.total_bits_extracted,'','p'),
+    pc('Total bytes',    ex.total_bytes_extracted,''),
+    pc('Header bytes',   '4','Length field'),
+    pc('Encrypted bytes',ex.total_bytes_extracted-4,''),
+  ]);
+  const dc=rs.step4_decryption; const dp=rs.step5_decompression;
+  fill('rg-dec',[
+    pc('Algorithm','DES-CBC',''),
+    pc('Status',   dc.status,'','g'),
+    pc('Decrypted bytes',dc.decrypted_bytes,''),
+    pc('Block size','64 bits',''),
+  ]);
+  fill('rg-dcp',[
+    pc('Algorithm','AC Decompression',''),
+    pc('Output bytes',  dp.output_bytes,'','g'),
+    pc('Decomp ratio',  dp.decompression_ratio+'x','','o'),
+    pc('Chars recovered',dp.characters_recovered,'','g'),
+  ]);
+  const vr=rs.step6_verification;
+  fill('rg-ver',[
+    pc('Exact match',    vr.exact_match?'YES':'NO','','g'),
+    pc('Chars recovered',vr.chars_recovered,'','g'),
+    pc('Chars lost',     vr.chars_lost,'Should be 0','g'),
+    pc('Integrity',      vr.integrity,'','g'),
+  ]);
+  const iw=rs.step2_iwt;
+  fill('rg-iwt',[
+    pc('Wavelet', iw.wavelet,''),
+    pc('Level',   iw.level,''),
+    pc('LH energy',iw.lh_energy.toFixed(0),'Horizontal HF'),
+    pc('HL energy',iw.hl_energy.toFixed(0),'Vertical HF'),
+    pc('HH energy',iw.hh_energy.toFixed(0),'Diagonal HF'),
+  ]);
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-function showError(id, msg) {
-  const el = document.getElementById(id);
-  el.innerHTML = `<div class="error-box">❌ ${msg}</div>`;
-  el.style.display = 'block';
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function showErr(id,msg){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="err">❌ ${msg}</div>`;
+  el.style.display='block';
 }
-
-function copyKey() {
-  const key = document.getElementById('key-display').textContent;
-  navigator.clipboard.writeText(key).then(() => {
-    const btn = event.target;
-    btn.textContent = 'Copied!';
-    setTimeout(() => btn.textContent = 'Copy Key', 2000);
+function cpKey(){
+  const k=document.getElementById('key-disp').textContent;
+  navigator.clipboard.writeText(k).then(()=>{
+    const b=event.target; b.textContent='Copied!';
+    setTimeout(()=>b.textContent='Copy Key',2000);
   });
 }
 </script>

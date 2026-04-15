@@ -4,4 +4,5 @@ opencv-python
 pycryptodome
 scikit-image
 scipy
-matplotlib
+pdfplumber
+reportlab
