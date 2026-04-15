@@ -1,0 +1,8 @@
+download DICOM images of MRI/CT from any website
+-open a new terminal
+- cd ..
+- virtual\scripts\activate
+- cd MedSteg_website
+- pip install -m requirements
+- python app.py
+
